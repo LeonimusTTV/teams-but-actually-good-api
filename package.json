@@ -6,16 +6,16 @@
     "start": "node ./bin/www"
   },
   "dependencies": {
-    "@infisical/sdk": "=5.0.2",
+    "@infisical/sdk": "=5.3.1",
     "cookie-parser": "=1.4.7",
     "debug": "=4.4.3",
-    "dotenv": "=17.4.2",
-    "express": "=5.2.1",
-    "express-rate-limit": "=8.5.2",
-    "helmet": "=8.2.0",
+    "dotenv": "=18.0.10",
+    "express": "=5.3.0",
+    "express-rate-limit": "=8.7.5",
+    "helmet": "=8.3.0",
     "http-errors": "=2.0.1",
     "jsonwebtoken": "=9.0.3",
-    "mongoose": "=9.7.0",
-    "morgan": "=1.11.0"
+    "mongoose": "=9.13.2",
+    "morgan": "=1.12.1"
   }
 }
