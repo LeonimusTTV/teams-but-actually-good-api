@@ -24,16 +24,20 @@ function stripDangerousKeys(value) {
 
 router.post("/upload", checkJWT, async (req, res) => {
   console.log("sync upload request received");
-  let { data } = req.body;
+  let { data } = req.body ?? {};
 
-  if (!data || typeof data !== 'string') {
-    return res.status(400).json({ error: "Missing data parameter" });
+  // JSON body ({ data: {...} }) from the extension, or the legacy form
+  // upload where data is a JSON string
+  if (typeof data === 'string') {
+    try {
+      data = JSON.parse(data);
+    } catch (error) {
+      return res.status(400).json({ error: "Invalid JSON format" });
+    }
   }
 
-  try {
-    data = JSON.parse(data);
-  } catch (error) {
-    return res.status(400).json({ error: "Invalid JSON format" });
+  if (!data) {
+    return res.status(400).json({ error: "Missing data parameter" });
   }
 
   if (!data || typeof data !== 'object' || Array.isArray(data)) {

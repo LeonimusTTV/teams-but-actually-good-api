@@ -75,11 +75,29 @@ docker run -p 3000:3000 \
 | `GET`  | `/auth/discord`          | Redirects to Discord OAuth2 login          |
 | `GET`  | `/auth/discord/callback` | OAuth2 callback — returns a JWT on success |
 
+### Pairing (login from Teams)
+
+The extension runs inside Teams, where cookies from this API are third-party cookies. It logs in with a pairing code instead and then sends the JWT as a Bearer token:
+
+1. `POST /pair/start` returns `{ pairingId, userCode, verificationPath, expiresIn, interval }`. `pairingId` is a secret kept by the extension, only its SHA-256 is stored.
+2. The extension opens `verificationPath` (`/auth/discord?pair=<userCode>`) in a tab. After the Discord login, the user confirms that the code matches the one shown in Teams (`POST /auth/pair/approve`). This confirmation stops someone from sending a victim a login link for a pairing they started.
+3. The extension calls `POST /pair/poll` with `{ pairingId }` every `interval` seconds: `{ status: "pending" }`, then `{ status: "approved", token }` once (the session is deleted), or `410 { status: "expired" }` after `expiresIn` seconds.
+
+| Method | Path                 | Description                                        |
+| ------ | -------------------- | -------------------------------------------------- |
+| `POST` | `/pair/start`        | Start a pairing                                    |
+| `POST` | `/pair/poll`         | Poll a pairing, returns the JWT once approved      |
+| `POST` | `/auth/pair/approve` | Confirmation form shown after the Discord login    |
+
+### CORS
+
+`/sync`, `/pair` and `/isLoggedIn` allow requests from `https://teams.cloud.microsoft`, `https://teams.microsoft.com` and `https://teams.live.com`, without credentials (Bearer token only).
+
 ### Sync
 
 All sync routes require a `Authorization: Bearer <token>` header.
 
 | Method | Path             | Description                                                                  |
 | ------ | ---------------- | ---------------------------------------------------------------------------- |
-| `POST` | `/sync/upload`   | Upload plugin data (JSON string, sent as `{ "data": "<json>" }` in the body) |
+| `POST` | `/sync/upload`   | Upload plugin data, `{ "data": { ... } }` as JSON (a JSON string in `data` is still accepted) |
 | `GET`  | `/sync/download` | Download stored plugin data                                                  |
