@@ -12,6 +12,8 @@ const mongoose = require('mongoose');
 const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
 const syncRouter = require('./routes/sync');
+const pairRouter = require('./routes/pair');
+const cors = require('./middleware/cors');
 
 const app = express();
 app.disable('x-powered-by');
@@ -66,9 +68,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
+// Called from the Teams web app by the extension
+app.use(['/v1/sync', '/v1/pair', '/v1/isLoggedIn'], cors);
+
 app.use('/v1', indexRouter);
 app.use("/v1/auth", authRouter);
 app.use("/v1/sync", syncRouter);
+app.use("/v1/pair", pairRouter);
 
 app.get("/", (req, res) => {
   res.redirect("/v1")
